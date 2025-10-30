@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>HUNGRIS • Text Menu</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0f0f10;
+    --card:#1a1b1e;
+    --brand:#ffcc00;
+    --brand-2:#ffd84d;
+    --text:#f6f7fb;
+    --muted:#b9bcc7;
+    --chip:#24252a;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;
+    font-family:Poppins,system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,'Helvetica Neue',Arial;
+    background: radial-gradient(1200px 800px at 10% -10%, #1d1e22 0%, var(--bg) 45%);
+    color:var(--text);
+    display: flex;
+    flex-direction: column;
+  }
+  header{
+    position:sticky; top:0; z-index:100;
+    background:linear-gradient(180deg, rgba(0,0,0,.9), rgba(0,0,0,.75) 60%, transparent);
+    backdrop-filter: blur(8px);
+    padding:14px 18px 10px;
+    border-bottom:1px solid #2a2b31;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Header Layout */
+  .brand-wrap {
+    display: flex;
+    justify-content: flex-start; 
+    align-items: center;
+    width: 100%;
+    gap: 12px;
+  }
+  .brand{
+    display:flex; align-items:center; gap:12px; flex-wrap:wrap;
+  }
+  .logo{
+    width:44px; height:44px; border-radius:12px;
+    background: conic-gradient(from 220deg, var(--brand), var(--brand-2), #fff07a, var(--brand));
+    box-shadow: 0 0 0 3px #111, 0 6px 22px rgba(255,204,0,.35);
+  }
+  .title-wrap{display:flex;flex-direction:column}
+  h1{
+    margin:0; font-size: clamp(20px, 3.2vw, 32px); letter-spacing: .5px;
+  }
+  .sub{font-size:12px; color:var(--muted)}
+  
+  /* --- Menu Icon (3 Stick) Styles --- */
+  .menu-icon {
+    width: 44px; height: 44px;
+    border-radius: 12px;
+    background: var(--chip);
+    border: 1px solid #2b2c32;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background .2s;
+  }
+  .menu-icon:hover {
+    background: #33343a;
+  }
+  .menu-dots {
+    width: 24px; height: 18px; 
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .menu-dots::before, .menu-dots::after, .menu-dots-center {
+    content: '';
+    width: 100%; height: 2px; 
+    background-color: var(--text);
+    border-radius: 1px;
+  }
+
+  /* --- Category Sliding Sidebar --- */
+  .category-sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 100%;
+    width: 300px; 
+    max-width: 80vw; 
+    background: #1e1f24;
+    z-index: 120;
+    padding: 24px;
+    box-shadow: 6px 0 20px rgba(0, 0, 0, 0.5);
+    transform: translateX(-100%); 
+    transition: transform 0.3s ease-in-out;
+    overflow-y: auto;
+  }
+  .category-sidebar.open {
+    transform: translateX(0); 
+  }
+  .sidebar-backdrop {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.7);
+    z-index: 110;
+    display: none;
+  }
+  .sidebar-backdrop.open {
+    display: block;
+  }
+
+  .sidebar-title {
+    font-size: 24px;
+    font-weight: 600;
+    color: var(--brand-2);
+    margin-bottom: 20px;
+  }
+
+  .chip{
+    padding:12px 14px; 
+    border-radius:12px; 
+    background:var(--chip); 
+    color:#e8e9ef;
+    border:1px solid #2b2c32; 
+    cursor:pointer; 
+    font-size:16px;
+    text-align: left;
+    transition: background .2s;
+    display: block; 
+    margin-bottom: 10px;
+    width: 100%;
+  }
+  .chip:hover{background: #33343a;}
+  .chip.active{
+    background:var(--brand); 
+    color:#141414; 
+    border-color:#000;
+    font-weight: 700;
+    box-shadow: 0 4px 12px rgba(255,204,0,.25);
+  }
+  
+  /* --- Main Content List Styles --- */
+  .layout{
+    display: flex;
+    max-width: 1200px;
+    margin: 0 auto;
+    flex: 1; 
+    width: 100%;
+    padding: 20px 18px 80px;
+  }
+  main{
+    flex: 1; 
+    padding: 0; 
+  }
+  .grid{
+    display:flex;
+    flex-direction: column; 
+    gap: 1px; 
+  }
+  .card{
+    background:linear-gradient(180deg, #1b1c20, #141519);
+    border:1px solid #2a2b31;
+    border-radius:0; 
+    box-shadow: none; 
+    display:flex;
+    flex-direction: row; 
+    justify-content: space-between; 
+    align-items: center;
+    padding: 10px 18px; 
+    transition: background .2s;
+  }
+  .card:hover{background: #24252a;} 
+  .card:first-child{border-top-left-radius: 18px; border-top-right-radius: 18px;}
+  .card:last-child{border-bottom-left-radius: 18px; border-bottom-right-radius: 18px; border-bottom-width: 1px;}
+  
+  .content-wrap{
+    display:flex;
+    flex-direction: row; 
+    align-items: center;
+    justify-content: space-between;
+    flex: 1;
+    min-height: 160px; 
+  }
+
+  .content{
+    padding: 0; 
+    display:flex; 
+    flex-direction: column; 
+    justify-content: center; 
+    gap: 2px;
+    flex: 1;
+    max-width: calc(100% - 180px); 
+  }
+  .name{font-weight:600; line-height:1.2; font-size: 18px; flex-grow: 0; margin-bottom: 4px;}
+  /* Added description style */
+  .description {
+      font-size: 14px;
+      color: var(--muted);
+      margin-bottom: 8px;
+  }
+  .price{
+    font-weight:800; 
+    font-size:20px;
+    color:var(--brand); 
+    padding:0; 
+    line-height: 1;
+  }
+  .category-head{
+    display: none; 
+  }
+
+  /* --- IMAGE FRAME STYLES --- */
+  .image-frame {
+    width: 160px; 
+    height: 160px; 
+    border-radius: 18px; 
+    background: #2a2b31; 
+    flex-shrink: 0;
+    margin-left: 20px; 
+    overflow: hidden;
+    border: 2px solid #3a3b42; 
+    box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+  }
+  .image-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.3s ease;
+  }
+  .image-frame img:hover {
+      transform: scale(1.05);
+  }
+  
+  /* Style for the placeholder image (when path is empty) */
+  .image-frame.placeholder-style {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background-color: #333;
+      text-align: center;
+      padding: 10px;
+      color: #fff;
+      font-size: 16px; 
+      font-weight: 700;
+  }
+
+</style>
+</head>
+<body>
+  
+  <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+  <div class="category-sidebar" id="categorySidebar">
+    <div class="sidebar-title">Menu Categories</div>
+    <div id="chips">
+      </div>
+  </div>
+
+  <header>
+    <div class="brand-wrap">
+      
+      <div class="menu-icon" id="toggleSidebar">
+        <div class="menu-dots">
+          <div class="menu-dots-center"></div>
+        </div>
+      </div>
+      
+      <div class="brand">
+        <div class="logo" aria-hidden="true"></div>
+        <div class="title-wrap">
+          <h1>HUNGRIS • Text Menu</h1>
+          <div class="sub">Filter by Category</div>
+        </div>
+      </div>
+      
+    </div>
+  </header>
+  
+  <div class="layout">
+    <main>
+      <div id="grid" class="grid"></div>
+    </main>
+  </div>
+
+<script>
+// --- Menu Data ---
+/* IMPORTANT: Each item below has an empty string ('') dedicated for its Image PATH.
+Please paste your 94 relative image paths into these empty quotes.
+If you store your images in a folder named 'images' next to this file, the format should be:
+'images/your-image-name.jpg'
+
+[
+    'Item Name', 
+    Price (number or price string like '60 / 90'), 
+    'Your"E:\Hungris_Menu_Final\images\pineapple.jpg"' (leave empty '' for a generic placeholder)
+]
+*/
+const data = [
+  {cat:'Smoothie', items:[
+    ['Strawberry', 55, 'E:\\Hungris_Menu_Final\\images\\Strawberry.jpg'],
+    ['Pineapple', 55, 'E:\\Hungris_Menu_Final\\images\\Pineapple.jpg'],
+    ['Blue Berry', 70, 'E:\\Hungris_Menu_Final\\images\\blue-berry.jpg'],
+    ['Chocolate', 65, 'E:\\Hungris_Menu_Final\\images\\chocolate.jpg'],
+    ['Black Current', 70, 'E:\\Hungris_Menu_Final\\images\\black-current.jpg'],
+    ['Butter Scotch', 70, 'E:\\Hungris_Menu_Final\\images\\butter-scotch.jpg'],
+    ['Oreo', 55, 'E:\\Hungris_Menu_Final\\images\\Oreo.jpg'],
+    ['Choco Oreo', 65, 'E:\\Hungris_Menu_Final\\images\\Choco-Oreo.jpg'],
+    ['Straw Oreo', 55, 'E:\\Hungris_Menu_Final\\images\\Straw-Oreo.jpg'],
+    ['Mango', 60, 'E:\\Hungris_Menu_Final\\images\\Mango.jpg'],
+    ['Rasmalai', 70, 'E:\\Hungris_Menu_Final\\images\\rasmalai.avif'],
+    ['Kitkat', 80, 'E:\\Hungris_Menu_Final\\images\\Kitkat.jpg'],
+  ]},
+  {cat:'Coolers', items:[
+    ['Virgin Mojito', 55, 'E:\\Hungris_Menu_Final\\images\\Virgin-Mojito.jpg'],
+    ['Blue Logoon', 55, 'E:\\Hungris_Menu_Final\\images\\Blue-Logoon.jpg'],
+    ['Grenadine', 55, 'E:\\Hungris_Menu_Final\\images\\Grenadine.jpg'],
+    ['Greenmint', 55, 'E:\\Hungris_Menu_Final\\images\\Greenmint.jpg'],
+    ['Greenapple', 55, 'E:\\Hungris_Menu_Final\\images\\Greenapple.jpg'],
+    ['Black Blast', 65, 'E:\\Hungris_Menu_Final\\images\\Black-Blast.jpg'],
+    ['Bubble Gum', 65, 'E:\\Hungris_Menu_Final\\images\\Bubble-Gum.jpg'],
+    ['Lemon', 70, 'E:\\Hungris_Menu_Final\\images\\Lemon.jpg'],
+    ['Water Melon', 65, 'E:\\Hungris_Menu_Final\\images\\Water-Melon.jpg'],
+    ['Black Current', 65, 'E:\\Hungris_Menu_Final\\images\\Black-Current-coolers.jpg'],
+    ['Orange Mint', 65, 'E:\\Hungris_Menu_Final\\images\\Orange-Mint.jpg'],
+    ['Peach', 70, 'E:\\Hungris_Menu_Final\\images\\Peach.jpg'],
+  ]},
+  {cat:'Cold Coffee', items:[
+    ['Cappuccino (Cold)', 65, 'E:\\Hungris_Menu_Final\\images\\Cappuccino-(Cold).jpg'],
+    ['Classic (Cold)', 49, 'E:\\Hungris_Menu_Final\\images\\Classic (Cold).webp'],
+    ['Ice', 70, 'E:\\Hungris_Menu_Final\\images\\Ice.jpg'],
+    ['Ice Cafe Mocha', 80, 'E:\\Hungris_Menu_Final\\images\\Ice Cafe Mocha.jpg'],
+    ['Ice Latte', 80, 'E:\\Hungris_Menu_Final\\images\\Ice-Latte.jpg'],
+    ['Hazelnut (Premium)', 99,'E:\\Hungris_Menu_Final\\images\\a123456.png'],
+    ['Vanilla (Premium)', 99, 'E:\\Hungris_Menu_Final\\images\\Vanilla-(Premium).jpeg'],
+    ['Butter Scotch (Premium)', 99, 'E:\\Hungris_Menu_Final\\images\\Butter-Scotch-(Premium).jpg'],
+    ['Caramel (Premium)', 99, 'E:\\Hungris_Menu_Final\\images\\Caramel-(Premium).jpg'],
+    ['Dark Roast (Premium)', 99, 'E:\\Hungris_Menu_Final\\images\\Dark Roast (Premium).jpg'],
+  ]},
+  {cat:'Hot', items:[
+    ['Cappuccino (Hot)', 60, 'E:\\Hungris_Menu_Final\\images\\Cappuccino-(Hot).jpg'],
+    ['Chocolate (Hot)', 55, 'E:\\Hungris_Menu_Final\\images\\Chocolate-(Hot).jpg'],
+    ['Caramel (Hot)', 55, 'E:\\Hungris_Menu_Final\\images\\Caramel-(Hot).jpg'],
+    ['Hazelnut (Hot)', 70, 'E:\\Hungris_Menu_Final\\images\\Hazelnut-(Hot).jpg'],
+  ]},
+  {cat:'Combo', items:[
+    ['Veg Burger + Veg Strips + Coke', 99, 'E:\\Hungris_Menu_Final\\images\\Veg-Burger-+-Veg-Strips-+-Coke.jpg'],
+    ['Veg Burger + Cheez Fries + Any Mojito', 169, 'E:\\Hungris_Menu_Final\\images\\Veg-Burger-+-Cheez-Fries-+-Any-Mojito.jpg'],
+    ['Veg Burger + Veg Strips + Any Mojito (2x)', 259, 'E:\\Hungris_Menu_Final\\images\\Veg-Burger-+-Veg-Strips-+-Any-Mojito-(2x).jpg'],
+  ]},
+  {cat:'Pizza', items:[
+    ['Sandwich', 50, 'E:\\Hungris_Menu_Final\\images\\Sandwich.jpg'],
+    ['Onion', 120, 'E:\\Hungris_Menu_Final\\images\\Onion.jpg'],
+    ['Corn', 160, 'E:\\Hungris_Menu_Final\\images\\Corn.jpg'],
+    ['Schezwān', 160, 'E:\\Hungris_Menu_Final\\images\\Schezwān.jpg'],
+    ['Nachos', 190, 'E:\\Hungris_Menu_Final\\images\\Nachos.jpg'],
+    ['Paneer Paprica', 200, 'E:\\Hungris_Menu_Final\\images\\Paneer-Paprica.jpg'],
+    ['Cheese Burst', 210, 'E:\\Hungris_Menu_Final\\images\\Cheese-Burst.jpg'],
+    ['Tandoori Paneer', 250, 'E:\\Hungris_Menu_Final\\images\\Tandoori-Paneer.jpg'],
+    ['Farm House', 230, 'E:\\Hungris_Menu_Final\\images\\Farm-House.jpg'],
+    ['Cheese Jalapeño', 230, 'E:\\Hungris_Menu_Final\\images\\Cheese-Jalapeño.jpg'],
+  ]},
+  {cat:'Momos', items:[
+    ['Steam (Veg/Paneer)', 0, 'E:\\Hungris_Menu_Final\\images\\Steam-(Veg-Paneer).jpg'],
+    ['Fried (Veg/Paneer)', 0, 'E:\\Hungris_Menu_Final\\images\\Fried-(Veg-Paneer).jpg'],
+    ['Tandoori (Veg/Paneer)', 0, 'E:\\Hungris_Menu_Final\\images\\Tandoori-(Veg-Paneer).jpg'],
+  ]},
+  {cat:'French Fries', items:[
+    ['Salted', 55, 'E:\\Hungris_Menu_Final\\images\\Salted.jpg'],
+    ['Peri Peri', 65, 'E:\\Hungris_Menu_Final\\images\\Peri-Peri.jpg'],
+    ['Tandoori', 65, 'E:\\Hungris_Menu_Final\\images\\Tandoori.jpg'],
+    ['Cheese', 70, 'E:\\Hungris_Menu_Final\\images\\Cheese.jpg'],
+    ['Smiley', 90, 'E:\\Hungris_Menu_Final\\images\\Smiley.jpg'],
+  ]},
+  {cat:'Sandwich', items:[
+    ['Veg', 45, 'E:\\Hungris_Menu_Final\\images\\Veg.jpg'],
+    ['Cheese', 55, 'E:\\Hungris_Menu_Final\\images\\Cheese(Sandwich).jpg'],
+    ['Corn', 60, 'E:\\Hungris_Menu_Final\\images\\Corn(Sandwich).jpg'],
+    ['Mashroom', 70, 'E:\\Hungris_Menu_Final\\images\\Mashroom.jpg'],
+    ['Paneer', 75, 'E:\\Hungris_Menu_Final\\images\\Paneer.jpg'],
+  ]},
+  {cat:'Maggi', items:[
+    ['Veg', 45, 'E:\\Hungris_Menu_Final\\images\\Veg-maggie.jpeg'],
+    ['Peri Peri', 55, 'E:\\Hungris_Menu_Final\\images\\Peri-Peri(Maggi).jpg'],
+    ['Cheese Garlic', 60, 'E:\\Hungris_Menu_Final\\images\\Cheese-Garlic.jpg'],
+    ['Korean', 65, 'E:\\Hungris_Menu_Final\\images\\Korean.jpg'],
+  ]},
+  {cat:'Pasta', items:[
+    ['Cheese (Red Sauce)', 90, 'E:\\Hungris_Menu_Final\\images\\Cheese-(Red-Sauce).jpg'],
+    ['White Sauce', 120, 'E:\\Hungris_Menu_Final\\images\\White-Sauce.jpg'],
+    ['Makhani', 120, 'E:\\Hungris_Menu_Final\\images\\Makhani.jpg'],
+  ]},
+  {cat:'Burger', items:[
+    ['Veg', 45, 'E:\\Hungris_Menu_Final\\images\\Veg(burger).jpg'],
+    ['Cheese', 60, 'E:\\Hungris_Menu_Final\\images\\Cheese(burger).jpg'],
+    ['Paneer', 70, 'E:\\Hungris_Menu_Final\\images\\Paneer(burger).jpg'],
+    ['Double Cheese', 80, 'E:\\Hungris_Menu_Final\\images\\Double-Cheese.jpg'],
+    ['Spicy', 65, 'E:\\Hungris_Menu_Final\\images\\Spicy.jpg'],
+    ['Tandoori', 60, 'E:\\Hungris_Menu_Final\\images\\Tandoori(burger).jpg'],
+  ]},
+  {cat:'Wrap', items:[
+    ['Veg', 50, 'E:\\Hungris_Menu_Final\\images\\Veg(wrap).jpg'],
+    ['Corn', 60, 'E:\\Hungris_Menu_Final\\images\\Corn(wrap).jpg'],
+    ['Tandoori', 70, 'E:\\Hungris_Menu_Final\\images\\Tandoori(wrap).jpg'],
+    ['Cheese', 70, 'E:\\Hungris_Menu_Final\\images\\Cheese(wrap).jpg'],
+    ['Paneer', 80, 'E:\\Hungris_Menu_Final\\images\\Paneer(wrap).jpg'],
+    ['Cheese Jalapeño', 80, 'E:\\Hungris_Menu_Final\\images\\Cheese-Jalapeño(wrap).jpg'],
+  ]},
+  {cat:'Sides', items:[
+    ['Garlic Bun', 60, 'E:\\Hungris_Menu_Final\\images\\Garlic-Bun.jpg'],
+    ['Cheese Nachos', 70, 'E:\\Hungris_Menu_Final\\images\\Cheese-Nachos.jpg'],
+    ['Masala Corn', 60, 'E:\\Hungris_Menu_Final\\images\\Masala-Corn.jpg'],
+    ['Stirfry Baby Corn', 99, 'E:\\Hungris_Menu_Final\\images\\Stirfry-Baby-Corn.jpg'],
+    ['Veggie Strips', 70, 'E:\\Hungris_Menu_Final\\images\\Veggie-Strips.jpg'],
+    ['Chilli Garlic Bites', 70, 'E:\\Hungris_Menu_Final\\images\\Chilli-Garlic-Bites.avif'],
+    ['Spring Roll', 70, 'E:\\Hungris_Menu_Final\\images\\Spring-Roll.jpg'],
+  ]},
+  {cat:'Dessert', items:[
+    ['Vanilla', 40, 'E:\\Hungris_Menu_Final\\images\\Vanilla(Dessert).jpg'],
+    ['Chocolate', 45, 'E:\\Hungris_Menu_Final\\images\\Chocolate-dessert.jpeg'],
+  ]},
+  {cat:'Icecream With', items:[
+    ['Marble Bread', 90, 'E:\\Hungris_Menu_Final\\images\\Marble-Bread.jpg'],
+    ['Banana Walnut Bread', 90, 'E:\\Hungris_Menu_Final\\images\\Banana-Walnut-Bread.jpg'],
+  ]},
+];
+
+
+const grid = document.getElementById('grid');
+const chips = document.getElementById('chips');
+
+const sidebar = document.getElementById('categorySidebar');
+const backdrop = document.getElementById('sidebarBackdrop');
+const toggleBtn = document.getElementById('toggleSidebar');
+
+// --- Sidebar Control Functions ---
+function openSidebar() {
+    sidebar.classList.add('open');
+    backdrop.classList.add('open');
+}
+function closeSidebar() {
+    sidebar.classList.remove('open');
+    backdrop.classList.remove('open');
+}
+
+toggleBtn.addEventListener('click', openSidebar);
+backdrop.addEventListener('click', closeSidebar);
+
+// Helper function to create a single menu item card (list row)
+function card(cat, name, price, imagePath){
+  
+  const el = document.createElement('article');
+  el.className = 'card';
+  el.dataset.cat = cat;
+  el.dataset.name = name.toLowerCase();
+  
+  // Determine if there's a separate description needed (e.g., for Momos with price range)
+  let priceDisplay = `₹ ${price}`;
+  let description = '';
+  
+  if (cat === 'Momos' && typeof price === 'string' && price.includes('/')) {
+      const [vegPrice, paneerPrice] = price.split('/').map(s => s.trim());
+      description = `Veg: ₹ ${vegPrice} | Paneer: ₹ ${paneerPrice}`;
+      priceDisplay = `Starting at: ₹ ${vegPrice}`;
+  } else if (cat === 'Combo' && typeof price !== 'string') {
+      description = 'Includes drink and side.';
+  }
+
+  // Handle the image display based on the provided PATH
+  let imageContent;
+  let frameClass = 'image-frame';
+  
+  if (imagePath && typeof imagePath === 'string' && imagePath.trim() !== '') {
+    // If path is provided, use the <img> tag
+    imageContent = `<img src="${imagePath}" alt="${name}" onerror="this.onerror=null;this.src='https://placehold.co/160x160/3a3b42/ffffff?text=${encodeURIComponent('IMAGE ERROR')}'">`;
+  } else {
+    // If path is empty, use the generic placeholder style
+    frameClass += ' placeholder-style';
+    // Use a generic PLACEHOLDER text only
+    imageContent = `<div>PLACEHOLDER</div>`; 
+  }
+
+
+  el.innerHTML = `
+    <div class="content-wrap">
+        <div class="content">
+            <div class="name">${name}</div>
+            ${description ? `<div class="description">${description}</div>` : ''}
+            <div class="price">${priceDisplay}</div>
+        </div>
+        <div class="${frameClass}">
+            ${imageContent}
+        </div>
+    </div>
+  `;
+  return el;
+}
+
+// Function to create the category chips/tiles in the sidebar
+function categories(){
+  chips.innerHTML = ''; 
+  
+  // 1. 'All' option
+  const allButton = document.createElement('button');
+  allButton.className = 'chip active';
+  allButton.textContent = 'All Categories';
+  allButton.dataset.cat = 'All';
+  allButton.addEventListener('click', handleCategoryClick);
+  chips.appendChild(allButton);
+  
+  // 2. Individual category tiles
+  data.map(d=>d.cat).forEach((c)=>{
+    const b = document.createElement('button');
+    b.className = 'chip';
+    b.textContent = c;
+    b.dataset.cat = c;
+    b.addEventListener('click', handleCategoryClick);
+    chips.appendChild(b);
+  });
+}
+
+// Handler for category chip clicks
+function handleCategoryClick(event) {
+    const clickedChip = event.target;
+    const category = clickedChip.dataset.cat;
+
+    [...chips.children].forEach(x=>x.classList.remove('active'));
+    clickedChip.classList.add('active');
+
+    filter(category);
+    closeSidebar();
+    window.scrollTo({top: 0, behavior: 'smooth'});
+}
+
+// Function to filter the displayed items
+function filter(activeCategory = 'All'){
+  
+  let filteredData = data;
+  if (activeCategory !== 'All') {
+      filteredData = data.filter(c => c.cat === activeCategory);
+  }
+  
+  // Flatten the filtered data into a single list of items
+  const itemsToRender = filteredData.reduce((acc, current) => acc.concat(current.items.map(item => ({ 
+      cat: current.cat, 
+      name: item[0], 
+      price: item[1],
+      imagePath: item[2] // Extract the image path slot
+  }))), []);
+
+  grid.innerHTML = '';
+  itemsToRender.forEach(item => {
+    // Pass all four parameters to the card function
+    grid.appendChild(card(item.cat, item.name, item.price, item.imagePath));
+  });
+}
+
+// --- Initial setup ---
+categories();
+filter('All');
+</script>
+</body>
+</html>
